@@ -15,9 +15,6 @@ declare module 'vue-router' {
   }
 }
 
-// Provisória: as rotas apontam para PlaceholderView até a etapa de cada tela (prop `stage`).
-const PlaceholderView = () => import('@/views/PlaceholderView.vue')
-
 const appRoutes: RouteRecordRaw[] = [
   // Caminho próprio, e não vazio: uma rota filha de caminho vazio fica "ativa" no menu junto com
   // todas as irmãs.
@@ -57,8 +54,7 @@ const appRoutes: RouteRecordRaw[] = [
   {
     path: 'profile',
     name: 'profile',
-    component: PlaceholderView,
-    props: { stage: 6 },
+    component: () => import('@/modules/profile/views/ProfileView.vue'),
     meta: { title: 'Perfil' },
   },
 ]

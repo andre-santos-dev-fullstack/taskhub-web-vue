@@ -3,8 +3,8 @@
 Frontend em Vue 3 + TypeScript da [TaskHub API .NET](https://github.com/andre-santos-dev-fullstack/andre-santos-dev-fullstack-taskhub-api-dotnet):
 gestão de projetos e tarefas com autenticação JWT.
 
-> Em desenvolvimento. Prontos: layout, identidade visual, login e cadastro com JWT, dashboard,
-> projetos e tarefas. O perfil entra na próxima etapa.
+> Telas prontas: login e cadastro com JWT, dashboard, projetos, tarefas e perfil. A documentação
+> completa entra na Etapa 7.
 
 A autenticação e os riscos de guardar o token no navegador estão em
 [docs/architecture.md](docs/architecture.md#autenticação).

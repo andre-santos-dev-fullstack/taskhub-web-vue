@@ -58,6 +58,11 @@ export const useAuthStore = defineStore('auth', () => {
     clearSession()
   }
 
+  /** Atualiza os dados do usuário da sessão (ex.: após editar o perfil), sem mexer no token. */
+  function setUser(updated: User): void {
+    if (user.value?.id === updated.id) user.value = updated
+  }
+
   /**
    * Recupera a sessão salva no sessionStorage, confirmando-a em GET /auth/me. Roda uma única vez
    * por carga da página; chamadas seguintes reaproveitam a mesma promessa.
@@ -110,6 +115,7 @@ export const useAuthStore = defineStore('auth', () => {
     login,
     register,
     logout,
+    setUser,
     restoreSession,
     expireSession,
     onSessionExpired,

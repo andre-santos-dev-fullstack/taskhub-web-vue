@@ -7,6 +7,9 @@ import { tokenStorage } from './tokenStorage'
 
 type UnauthorizedHandler = () => void
 
+/** Caminhos relativos à baseURL que a API marca como [AllowAnonymous]. */
+const PUBLIC_ENDPOINTS = ['/auth/login', '/auth/register']
+
 let onSessionExpired: UnauthorizedHandler | null = null
 
 /**
@@ -26,7 +29,9 @@ export function installInterceptors(http: AxiosInstance): void {
   http.interceptors.request.use((config) => {
     const session = tokenStorage.read()
 
-    if (session) {
+    // Login e cadastro são públicos: um token antigo ainda salvo não deve ir junto, senão o 401
+    // de uma senha errada seria tratado como sessão expirada.
+    if (session && !PUBLIC_ENDPOINTS.includes(config.url ?? '')) {
       config.headers.Authorization = `Bearer ${session.accessToken}`
     }
 

@@ -42,6 +42,35 @@ h2,
   margin-bottom: $space-6;
 }
 
+// Permite que texto longo encolha dentro de flex/grid (com text-overflow).
+.min-w-0 {
+  min-width: 0;
+}
+
+// Lista "rótulo: valor" no rodapé de um card (detalhes do projeto, perfil).
+.detail-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: $space-4;
+  padding: $space-4 $space-5;
+  margin: 0;
+  border-top: $border-width solid $color-border;
+
+  dt {
+    margin-bottom: $space-1;
+    font-size: $font-size-xs;
+    font-weight: $font-weight-medium;
+    color: $color-text-muted;
+  }
+
+  dd {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    margin: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

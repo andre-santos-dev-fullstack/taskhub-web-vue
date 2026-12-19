@@ -1,6 +1,11 @@
-import type { ProjectStatus, TaskPriority, TaskStatus } from '@/types/api'
+import type { ProjectStatus, TaskPriority, TaskStatus, UserRole } from '@/types/api'
 
 /** Rótulos em português dos enums da API, usados em badges, selects e filtros. */
+
+export const userRoleLabels: Record<UserRole, string> = {
+  User: 'Usuário',
+  Admin: 'Administrador',
+}
 
 export const projectStatusLabels: Record<ProjectStatus, string> = {
   Active: 'Ativo',

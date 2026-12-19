@@ -148,7 +148,7 @@ function onDeleted(): void {
           <p v-if="project.description" class="description">{{ project.description }}</p>
           <p v-else class="text-body-secondary fst-italic mb-0">Sem descrição.</p>
         </div>
-        <dl class="details">
+        <dl class="detail-list">
           <div>
             <dt>Status</dt>
             <dd><AppStatusBadge kind="project" :value="project.status" /></dd>
@@ -188,10 +188,6 @@ function onDeleted(): void {
   }
 }
 
-.min-w-0 {
-  min-width: 0;
-}
-
 .section-label {
   margin-bottom: $space-2;
   font-size: $font-size-xs;
@@ -204,28 +200,5 @@ function onDeleted(): void {
 .description {
   margin: 0;
   white-space: pre-line;
-}
-
-.details {
-  display: grid;
-  gap: $space-4;
-  padding: $space-4 $space-5;
-  margin: 0;
-  border-top: $border-width solid $color-border;
-
-  @include media-up(md) {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  dt {
-    margin-bottom: $space-1;
-    font-size: $font-size-xs;
-    font-weight: $font-weight-medium;
-    color: $color-text-muted;
-  }
-
-  dd {
-    margin: 0;
-  }
 }
 </style>

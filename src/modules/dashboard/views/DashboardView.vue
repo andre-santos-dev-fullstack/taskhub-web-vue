@@ -91,7 +91,12 @@ onMounted(load)
             <ul v-if="data.recentProjects.length" class="list-unstyled mb-0 recent-list">
               <li v-for="project in data.recentProjects" :key="project.id" class="recent-item">
                 <div class="recent-item__main">
-                  <p class="recent-item__title">{{ project.name }}</p>
+                  <RouterLink
+                    :to="{ name: 'project-detail', params: { id: project.id } }"
+                    class="recent-item__title"
+                  >
+                    {{ project.name }}
+                  </RouterLink>
                   <p class="recent-item__meta">
                     Atualizado {{ formatRelative(project.updatedAt) }}
                   </p>
@@ -121,7 +126,12 @@ onMounted(load)
             <ul v-if="data.recentTasks.length" class="list-unstyled mb-0 recent-list">
               <li v-for="task in data.recentTasks" :key="task.id" class="recent-item">
                 <div class="recent-item__main">
-                  <p class="recent-item__title">{{ task.title }}</p>
+                  <RouterLink
+                    :to="{ name: 'tasks', query: { project: task.projectId } }"
+                    class="recent-item__title"
+                  >
+                    {{ task.title }}
+                  </RouterLink>
                   <p class="recent-item__meta">
                     {{ task.projectName }}
                     <template v-if="task.dueDate">
@@ -172,11 +182,16 @@ onMounted(load)
 }
 
 .recent-item__title {
-  margin: 0;
+  display: block;
   overflow: hidden;
   font-weight: $font-weight-medium;
+  color: $color-text;
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  &:hover {
+    color: $color-primary;
+  }
 }
 
 .recent-item__meta {

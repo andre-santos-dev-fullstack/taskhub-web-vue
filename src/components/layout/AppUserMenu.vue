@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ChevronDown, LogOut, UserRound } from '@lucide/vue'
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 
+import AppAvatar from '@/components/common/AppAvatar.vue'
 import { useAuthStore } from '@/modules/auth/stores/authStore'
 import { useToastStore } from '@/stores/toast'
 
@@ -12,13 +13,6 @@ const router = useRouter()
 
 const open = ref(false)
 const root = useTemplateRef<HTMLElement>('root')
-
-const initials = computed(() => {
-  const parts = (auth.user?.name ?? '').trim().split(/\s+/).filter(Boolean)
-  const first = parts[0]?.[0] ?? ''
-  const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : ''
-  return (first + last).toUpperCase() || '?'
-})
 
 async function logout(): Promise<void> {
   open.value = false
@@ -55,7 +49,7 @@ onBeforeUnmount(() => {
       :aria-expanded="open"
       @click="open = !open"
     >
-      <span class="avatar" aria-hidden="true">{{ initials }}</span>
+      <AppAvatar :name="auth.user.name" />
       <span class="user-menu__name d-none d-sm-inline">{{ auth.user.name }}</span>
       <ChevronDown :size="16" aria-hidden="true" />
     </button>
@@ -103,18 +97,6 @@ onBeforeUnmount(() => {
   &[aria-expanded='true'] {
     background: $gray-100;
   }
-}
-
-.avatar {
-  display: inline-grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  font-size: $font-size-xs;
-  font-weight: $font-weight-semibold;
-  color: $teal-700;
-  background: $color-secondary-soft;
-  border-radius: 50%;
 }
 
 .user-menu__name {
