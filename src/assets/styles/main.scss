@@ -1,0 +1,4 @@
+// Ponto de entrada dos estilos globais. As variáveis da identidade visual (cores, tipografia,
+// espaçamentos, bordas, sombras e breakpoints) entram antes do Bootstrap na Etapa 1, para
+// sobrescrever os padrões dele em vez de repetir valores nos componentes.
+@import 'bootstrap/scss/bootstrap';
