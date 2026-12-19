@@ -32,6 +32,16 @@ h2,
   box-shadow: $shadow-sm;
 }
 
+// Cabeçalho das páginas: título à esquerda, ações à direita (quebra em telas estreitas).
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $space-4;
+  margin-bottom: $space-6;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

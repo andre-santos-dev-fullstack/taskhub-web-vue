@@ -25,8 +25,7 @@ const appRoutes: RouteRecordRaw[] = [
   {
     path: 'dashboard',
     name: 'dashboard',
-    component: PlaceholderView,
-    props: { stage: 3 },
+    component: () => import('@/modules/dashboard/views/DashboardView.vue'),
     meta: { title: 'Dashboard' },
   },
   {

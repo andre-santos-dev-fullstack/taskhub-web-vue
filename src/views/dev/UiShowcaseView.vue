@@ -10,6 +10,7 @@ import AppEmptyState from '@/components/common/AppEmptyState.vue'
 import AppLoading from '@/components/common/AppLoading.vue'
 import AppModal from '@/components/common/AppModal.vue'
 import AppStatusBadge from '@/components/common/AppStatusBadge.vue'
+import StatCard from '@/modules/dashboard/components/StatCard.vue'
 import { useToastStore } from '@/stores/toast'
 import { PROJECT_STATUSES, TASK_PRIORITIES, TASK_STATUSES } from '@/types/api'
 
@@ -70,15 +71,12 @@ const swatches = [
 
     <div class="row g-3 mb-4">
       <div v-for="n in 4" :key="n" class="col-12 col-sm-6 col-xl-3">
-        <div class="card stat-card h-100">
-          <div class="card-body">
-            <span class="stat-card__icon" :class="n % 2 ? 'is-brand' : 'is-accent'">
-              <FolderKanban :size="18" />
-            </span>
-            <p class="stat-card__label">Indicador {{ n }}</p>
-            <p class="stat-card__value">{{ n * 7 }}</p>
-          </div>
-        </div>
+        <StatCard
+          :label="`Indicador ${n}`"
+          :value="n * 7"
+          :icon="FolderKanban"
+          :tone="n % 2 ? 'brand' : 'accent'"
+        />
       </div>
     </div>
 
@@ -248,15 +246,6 @@ const swatches = [
 <style scoped lang="scss">
 @use '@/assets/styles/tokens' as *;
 
-.page-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: $space-4;
-  margin-bottom: $space-6;
-}
-
 .section-title {
   margin-bottom: $space-4;
   font-size: $font-size-xs;
@@ -312,37 +301,5 @@ const swatches = [
 }
 .sw-gray-50 {
   background: $gray-50;
-}
-
-.stat-card__icon {
-  display: inline-grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  margin-bottom: $space-4;
-  border-radius: $radius-md;
-
-  &.is-brand {
-    color: $coral-700;
-    background: $color-primary-soft;
-  }
-
-  &.is-accent {
-    color: $teal-700;
-    background: $color-secondary-soft;
-  }
-}
-
-.stat-card__label {
-  margin-bottom: $space-1;
-  font-size: $font-size-sm;
-  color: $color-text-secondary;
-}
-
-.stat-card__value {
-  margin: 0;
-  font-size: $font-size-2xl;
-  font-weight: $font-weight-semibold;
-  line-height: $line-height-tight;
 }
 </style>

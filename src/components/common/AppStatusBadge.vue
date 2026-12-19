@@ -2,9 +2,8 @@
 import { computed } from 'vue'
 
 import type { ProjectStatus, TaskPriority, TaskStatus } from '@/types/api'
+import type { Tone } from '@/types/ui'
 import { projectStatusLabels, taskPriorityLabels, taskStatusLabels } from '@/utils/labels'
-
-type Tone = 'neutral' | 'brand' | 'accent' | 'success' | 'warning' | 'danger' | 'info'
 
 type BadgeProps =
   | { kind: 'project'; value: ProjectStatus }
