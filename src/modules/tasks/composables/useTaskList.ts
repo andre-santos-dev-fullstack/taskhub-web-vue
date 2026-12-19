@@ -81,5 +81,5 @@ export function useTaskList() {
     ready: (f) => f.project !== '',
   })
 
-  return { ...list, pageSize: PAGE_SIZE }
+  return list
 }

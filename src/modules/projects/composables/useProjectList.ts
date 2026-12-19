@@ -65,5 +65,5 @@ export function useProjectList() {
     errorMessage: 'Não foi possível carregar os projetos.',
   })
 
-  return { ...list, pageSize: PAGE_SIZE }
+  return list
 }

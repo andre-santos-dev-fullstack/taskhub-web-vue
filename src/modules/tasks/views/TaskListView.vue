@@ -43,7 +43,7 @@ import { STATUS_TRANSITIONS, isClosed, isOverdue } from '../utils/taskRules'
 
 const toast = useToastStore()
 const projectStore = useProjectStore()
-const { filters, result, loading, error, load, setFilters, pageSize } = useTaskList()
+const { filters, result, loading, error, load, setFilters } = useTaskList()
 
 const columns: TableColumn[] = [
   { key: 'title', label: 'Tarefa' },
@@ -444,7 +444,6 @@ function onSaved(task: Task): void {
       <footer v-if="result && result.totalCount > 0" class="list-footer">
         <AppPagination
           :page="filters.page"
-          :page-size="pageSize"
           :total-count="result.totalCount"
           :total-pages="result.totalPages"
           :disabled="loading"

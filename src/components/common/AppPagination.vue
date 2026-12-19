@@ -4,9 +4,11 @@ import { computed } from 'vue'
 
 import { formatNumber } from '@/utils/format'
 
-/** Paginação a partir dos metadados do PagedResult da API. */
+/**
+ * Rodapé das listagens a partir do PagedResult da API: o total de registros de um lado e, do
+ * outro, a navegação entre páginas, que só aparece quando há mais de uma.
+ */
 const props = defineProps<{
-  pageSize: number
   totalCount: number
   totalPages: number
   disabled?: boolean
@@ -14,16 +16,15 @@ const props = defineProps<{
 
 const page = defineModel<number>('page', { required: true })
 
-const range = computed(() => {
-  if (props.totalCount === 0) return null
-  const start = (page.value - 1) * props.pageSize + 1
-  const end = Math.min(page.value * props.pageSize, props.totalCount)
-  return `${formatNumber(start)}–${formatNumber(end)} de ${formatNumber(props.totalCount)}`
-})
+const lastPage = computed(() => Math.max(props.totalPages, 1))
 
-// Primeira, última e até duas vizinhas da atual; os saltos viram reticências.
+const totalLabel = computed(
+  () => `${formatNumber(props.totalCount)} ${props.totalCount === 1 ? 'registro' : 'registros'}`,
+)
+
+// Primeira, última e as vizinhas da atual; os saltos viram reticências.
 const pages = computed<(number | 'gap')[]>(() => {
-  const total = props.totalPages
+  const total = lastPage.value
   const current = page.value
   const visible = new Set([1, total, current - 1, current, current + 1])
   const sorted = [...visible].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b)
@@ -35,49 +36,54 @@ const pages = computed<(number | 'gap')[]>(() => {
 })
 
 function go(target: number): void {
-  if (target >= 1 && target <= props.totalPages && target !== page.value) page.value = target
+  if (props.disabled || target < 1 || target > lastPage.value || target === page.value) return
+  page.value = target
 }
 </script>
 
 <template>
   <div class="app-pagination">
-    <p v-if="range" class="app-pagination__range" aria-live="polite">{{ range }}</p>
+    <p class="app-pagination__total" aria-live="polite">{{ totalLabel }}</p>
 
     <nav v-if="totalPages > 1" aria-label="Paginação">
-      <ul class="pagination pagination-sm mb-0">
-        <li class="page-item" :class="{ disabled: disabled || page <= 1 }">
+      <ul class="app-pagination__pages">
+        <li>
           <button
             type="button"
-            class="page-link"
+            class="page-button"
             aria-label="Página anterior"
+            :disabled="disabled || page <= 1"
             @click="go(page - 1)"
           >
-            <ChevronLeft :size="16" />
+            <ChevronLeft :size="16" aria-hidden="true" />
           </button>
         </li>
 
-        <li
-          v-for="(item, index) in pages"
-          :key="item === 'gap' ? `gap-${index}` : item"
-          class="page-item"
-          :class="{ active: item === page, disabled: disabled || item === 'gap' }"
-        >
-          <span v-if="item === 'gap'" class="page-link" aria-hidden="true">…</span>
+        <li v-for="(item, index) in pages" :key="item === 'gap' ? `gap-${index}` : item">
+          <span v-if="item === 'gap'" class="page-gap" aria-hidden="true">…</span>
           <button
             v-else
             type="button"
-            class="page-link"
+            class="page-button"
+            :class="{ 'is-current': item === page }"
             :aria-label="`Página ${item}`"
             :aria-current="item === page ? 'page' : undefined"
+            :disabled="disabled && item !== page"
             @click="go(item)"
           >
             {{ item }}
           </button>
         </li>
 
-        <li class="page-item" :class="{ disabled: disabled || page >= totalPages }">
-          <button type="button" class="page-link" aria-label="Próxima página" @click="go(page + 1)">
-            <ChevronRight :size="16" />
+        <li>
+          <button
+            type="button"
+            class="page-button"
+            aria-label="Próxima página"
+            :disabled="disabled || page >= lastPage"
+            @click="go(page + 1)"
+          >
+            <ChevronRight :size="16" aria-hidden="true" />
           </button>
         </li>
       </ul>
@@ -94,18 +100,66 @@ function go(target: number): void {
   align-items: center;
   justify-content: space-between;
   gap: $space-3;
+  min-height: 2rem;
 }
 
-.app-pagination__range {
+.app-pagination__total {
   margin: 0;
   font-size: $font-size-sm;
   color: $color-text-secondary;
 }
 
-.page-link {
-  display: inline-flex;
+.app-pagination__pages {
+  display: flex;
   align-items: center;
+  gap: $space-1;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.page-button {
+  display: inline-grid;
+  place-items: center;
   min-width: 2rem;
-  justify-content: center;
+  height: 2rem;
+  padding: 0 $space-2;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-secondary;
+  background: transparent;
+  border: $border-width solid transparent;
+  border-radius: $radius-md;
+  transition:
+    background-color $transition-fast,
+    color $transition-fast;
+
+  &:hover:not(:disabled, .is-current) {
+    color: $color-text;
+    background: $gray-100;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: $focus-ring;
+  }
+
+  &:disabled {
+    color: $gray-300;
+    cursor: not-allowed;
+  }
+
+  &.is-current {
+    color: $gray-0;
+    cursor: default;
+    background: $color-primary;
+  }
+}
+
+.page-gap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  color: $color-text-muted;
 }
 </style>

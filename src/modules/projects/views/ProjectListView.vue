@@ -21,7 +21,7 @@ import ProjectFormModal from '../components/ProjectFormModal.vue'
 import { PROJECT_SORTS, useProjectList, type ProjectSort } from '../composables/useProjectList'
 
 const toast = useToastStore()
-const { filters, result, loading, error, load, setFilters, pageSize } = useProjectList()
+const { filters, result, loading, error, load, setFilters } = useProjectList()
 
 const columns: TableColumn[] = [
   { key: 'name', label: 'Projeto' },
@@ -199,7 +199,6 @@ function onSaved(project: Project): void {
       <footer v-if="result && result.totalCount > 0" class="list-footer">
         <AppPagination
           :page="filters.page"
-          :page-size="pageSize"
           :total-count="result.totalCount"
           :total-pages="result.totalPages"
           :disabled="loading"
