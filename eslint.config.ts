@@ -23,6 +23,8 @@ export default defineConfigWithVueTs(
       'vue/define-macros-order': 'error',
       'vue/no-unused-refs': 'error',
       'no-alert': 'error',
+      // Prop opcional tipada já tem `undefined` como valor legítimo; exigir padrão só gera ruído.
+      'vue/require-default-prop': 'off',
     },
   },
 

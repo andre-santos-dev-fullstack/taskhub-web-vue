@@ -1,4 +1,5 @@
 import './assets/styles/main.scss'
+import '@fontsource-variable/inter'
 
 import { createPinia } from 'pinia'
 import { createApp } from 'vue'
