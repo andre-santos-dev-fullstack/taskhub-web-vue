@@ -1,5 +1,14 @@
 <script setup lang="ts">
-import { ArrowLeft, CircleAlert, FolderX, Lock, Pencil, RefreshCw, Trash2 } from '@lucide/vue'
+import {
+  ArrowLeft,
+  CircleAlert,
+  FolderX,
+  ListTodo,
+  Lock,
+  Pencil,
+  RefreshCw,
+  Trash2,
+} from '@lucide/vue'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 
@@ -116,6 +125,12 @@ function onDeleted(): void {
           <p class="text-body-secondary mb-0">Criado em {{ formatDateTime(project.createdAt) }}</p>
         </div>
         <div class="d-flex gap-2">
+          <RouterLink
+            :to="{ name: 'tasks', query: { project: project.id } }"
+            class="btn btn-secondary d-inline-flex align-items-center gap-2"
+          >
+            <ListTodo :size="17" aria-hidden="true" /> Ver tarefas
+          </RouterLink>
           <AppButton variant="light" :icon="Pencil" @click="formOpen = true">Editar</AppButton>
           <AppButton variant="outline-primary" :icon="Trash2" @click="deleteOpen = true">
             Excluir

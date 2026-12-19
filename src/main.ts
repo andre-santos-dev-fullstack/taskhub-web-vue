@@ -2,10 +2,11 @@ import './assets/styles/main.scss'
 import '@fontsource-variable/inter'
 
 import { createPinia } from 'pinia'
-import { createApp } from 'vue'
+import { createApp, watch } from 'vue'
 
 import App from './App.vue'
 import { useAuthStore } from './modules/auth/stores/authStore'
+import { useProjectStore } from './modules/projects/stores/projectStore'
 import router from './router'
 import { setSessionExpiredHandler } from './services/interceptors'
 
@@ -22,5 +23,14 @@ auth.onSessionExpired(() => {
   void router.push({ name: 'login', query: { redirect: current.fullPath } })
 })
 setSessionExpiredHandler(() => auth.expireSession())
+
+// Dados em cache de um usuário não podem aparecer para o próximo que entrar na mesma aba.
+const projectStore = useProjectStore()
+watch(
+  () => auth.user?.id,
+  (current, previous) => {
+    if (previous && current !== previous) projectStore.$reset()
+  },
+)
 
 app.mount('#app')

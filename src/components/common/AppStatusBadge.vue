@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import type { ProjectStatus, TaskPriority, TaskStatus } from '@/types/api'
 import type { Tone } from '@/types/ui'
 import { projectStatusLabels, taskPriorityLabels, taskStatusLabels } from '@/utils/labels'
+import { projectStatusTones, taskPriorityTones, taskStatusTones } from '@/utils/tones'
 
 type BadgeProps =
   | { kind: 'project'; value: ProjectStatus }
@@ -12,26 +13,15 @@ type BadgeProps =
 
 const props = defineProps<BadgeProps>()
 
-const projectTones: Record<ProjectStatus, Tone> = { Active: 'success', Archived: 'neutral' }
-
-const taskTones: Record<TaskStatus, Tone> = {
-  Todo: 'neutral',
-  InProgress: 'accent',
-  Done: 'success',
-  Cancelled: 'danger',
-}
-
-const priorityTones: Record<TaskPriority, Tone> = { Low: 'info', Medium: 'warning', High: 'brand' }
-
 // Função com tipo de retorno explícito: o TypeScript garante que o switch cobre todos os `kind`.
 function resolveBadge(): { label: string; tone: Tone } {
   switch (props.kind) {
     case 'project':
-      return { label: projectStatusLabels[props.value], tone: projectTones[props.value] }
+      return { label: projectStatusLabels[props.value], tone: projectStatusTones[props.value] }
     case 'task':
-      return { label: taskStatusLabels[props.value], tone: taskTones[props.value] }
+      return { label: taskStatusLabels[props.value], tone: taskStatusTones[props.value] }
     case 'priority':
-      return { label: taskPriorityLabels[props.value], tone: priorityTones[props.value] }
+      return { label: taskPriorityLabels[props.value], tone: taskPriorityTones[props.value] }
   }
 }
 

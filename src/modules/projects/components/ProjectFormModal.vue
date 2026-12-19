@@ -19,6 +19,7 @@ import {
 } from '@/utils/validation'
 
 import { projectService } from '../services/projectService'
+import { useProjectStore } from '../stores/projectStore'
 
 interface ProjectForm {
   name: string
@@ -32,6 +33,8 @@ const { project = null } = defineProps<{ project?: Project | null }>()
 const emit = defineEmits<{ saved: [project: Project] }>()
 
 const open = defineModel<boolean>('open', { required: true })
+
+const projectStore = useProjectStore()
 
 const isEdit = computed(() => project !== null)
 
@@ -75,6 +78,7 @@ async function submit(): Promise<void> {
       ? await projectService.update(project.id, { name, description, status: form.status })
       : await projectService.create({ name, description })
 
+    projectStore.invalidate()
     emit('saved', saved)
     open.value = false
   } catch (error) {

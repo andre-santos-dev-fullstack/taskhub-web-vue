@@ -51,8 +51,7 @@ const appRoutes: RouteRecordRaw[] = [
   {
     path: 'tasks',
     name: 'tasks',
-    component: PlaceholderView,
-    props: { stage: 5 },
+    component: () => import('@/modules/tasks/views/TaskListView.vue'),
     meta: { title: 'Tarefas' },
   },
   {

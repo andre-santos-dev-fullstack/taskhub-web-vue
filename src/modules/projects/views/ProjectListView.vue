@@ -1,15 +1,6 @@
 <script setup lang="ts">
-import {
-  CircleAlert,
-  FolderPlus,
-  Pencil,
-  Plus,
-  RefreshCw,
-  Search,
-  SearchX,
-  Trash2,
-} from '@lucide/vue'
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { CircleAlert, FolderPlus, Pencil, Plus, RefreshCw, SearchX, Trash2 } from '@lucide/vue'
+import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import AppButton from '@/components/common/AppButton.vue'
@@ -17,6 +8,7 @@ import AppDataTable from '@/components/common/AppDataTable.vue'
 import AppEmptyState from '@/components/common/AppEmptyState.vue'
 import AppPagination from '@/components/common/AppPagination.vue'
 import AppStatusBadge from '@/components/common/AppStatusBadge.vue'
+import SearchInput from '@/components/forms/SearchInput.vue'
 import { useToastStore } from '@/stores/toast'
 import { PROJECT_STATUSES, type Project, type ProjectStatus } from '@/types/api'
 import type { TableColumn } from '@/types/ui'
@@ -39,30 +31,10 @@ const columns: TableColumn[] = [
 
 const sortOptions = Object.entries(PROJECT_SORTS) as [ProjectSort, { label: string }][]
 
-// Busca com espera: só consulta a API quando a pessoa para de digitar.
-const searchInput = ref(filters.value.search)
-let searchTimer: ReturnType<typeof setTimeout> | undefined
-
-watch(searchInput, (value) => {
-  clearTimeout(searchTimer)
-  searchTimer = setTimeout(() => void setFilters({ search: value }), 350)
-})
-
-// A URL também muda por fora (Voltar, link): o campo acompanha.
-watch(
-  () => filters.value.search,
-  (value) => {
-    if (value !== searchInput.value.trim()) searchInput.value = value
-  },
-)
-
-onBeforeUnmount(() => clearTimeout(searchTimer))
-
 const hasFilters = computed(() => Boolean(filters.value.search || filters.value.status))
 const projects = computed(() => result.value?.items ?? [])
 
 function clearFilters(): void {
-  searchInput.value = ''
   void setFilters({ search: '', status: '' })
 }
 
@@ -103,20 +75,17 @@ function onSaved(project: Project): void {
     </header>
 
     <div class="card">
-      <div class="filters">
-        <div class="filters__search">
-          <Search :size="16" class="filters__search-icon" aria-hidden="true" />
-          <input
-            v-model="searchInput"
-            type="search"
-            class="form-control"
-            placeholder="Buscar pelo nome"
-            aria-label="Buscar projetos pelo nome"
-          />
-        </div>
+      <div class="list-filters">
+        <SearchInput
+          class="list-filters__search"
+          :model-value="filters.search"
+          label="Buscar projetos pelo nome"
+          placeholder="Buscar pelo nome"
+          @update:model-value="(search) => setFilters({ search })"
+        />
 
         <select
-          class="form-select filters__select"
+          class="form-select list-filters__select"
           aria-label="Filtrar por status"
           :value="filters.status"
           @change="
@@ -130,7 +99,7 @@ function onSaved(project: Project): void {
         </select>
 
         <select
-          class="form-select filters__select"
+          class="form-select list-filters__select"
           aria-label="Ordenar"
           :value="filters.sort"
           @change="setFilters({ sort: ($event.target as HTMLSelectElement).value as ProjectSort })"
@@ -167,13 +136,10 @@ function onSaved(project: Project): void {
           caption="Lista de projetos"
         >
           <template #cell-name="{ row }">
-            <RouterLink
-              :to="{ name: 'project-detail', params: { id: row.id } }"
-              class="project-name"
-            >
+            <RouterLink :to="{ name: 'project-detail', params: { id: row.id } }" class="row-title">
               {{ row.name }}
             </RouterLink>
-            <p v-if="row.description" class="project-description">{{ row.description }}</p>
+            <p v-if="row.description" class="row-subtitle">{{ row.description }}</p>
           </template>
 
           <template #cell-status="{ row }">
@@ -228,7 +194,7 @@ function onSaved(project: Project): void {
         </AppDataTable>
       </template>
 
-      <footer v-if="result && result.totalCount > 0" class="card-footer">
+      <footer v-if="result && result.totalCount > 0" class="list-footer">
         <AppPagination
           :page="filters.page"
           :page-size="pageSize"
@@ -244,87 +210,3 @@ function onSaved(project: Project): void {
     <ProjectDeleteDialog v-model:open="deleteOpen" :project="selected" @deleted="load" />
   </section>
 </template>
-
-<style scoped lang="scss">
-@use '@/assets/styles/tokens' as *;
-@use '@/assets/styles/mixins' as *;
-
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $space-3;
-  padding: $space-4 $space-5;
-}
-
-.filters__search {
-  position: relative;
-  flex: 1 1 16rem;
-
-  .form-control {
-    padding-left: 2.25rem;
-  }
-}
-
-.filters__search-icon {
-  position: absolute;
-  top: 50%;
-  left: $space-3;
-  color: $color-text-muted;
-  transform: translateY(-50%);
-}
-
-.filters__select {
-  flex: 1 1 12rem;
-
-  @include media-up(md) {
-    flex: 0 0 13rem;
-  }
-}
-
-.project-name {
-  font-weight: $font-weight-medium;
-  color: $color-text;
-
-  &:hover {
-    color: $color-primary;
-  }
-}
-
-.project-description {
-  display: -webkit-box;
-  max-width: 36rem;
-  margin: 2px 0 0;
-  overflow: hidden;
-  font-size: $font-size-sm;
-  color: $color-text-secondary;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-}
-
-.row-actions {
-  display: inline-flex;
-  gap: $space-1;
-}
-
-.row-action {
-  padding: $space-1 $space-2;
-  color: $color-text-secondary;
-  border-radius: $radius-sm;
-
-  &:hover {
-    color: $color-text;
-    background: $gray-100;
-  }
-
-  &--danger:hover {
-    color: $color-danger;
-    background: $red-50;
-  }
-}
-
-.card-footer {
-  padding: $space-3 $space-5;
-  background: $color-surface;
-  border-color: $color-border;
-}
-</style>
