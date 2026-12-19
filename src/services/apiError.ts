@@ -22,7 +22,8 @@ const DEFAULT_MESSAGES: Record<ApiErrorKind, string> = {
 }
 
 function kindFromStatus(status: number | undefined): ApiErrorKind {
-  if (status === undefined) return 'network'
+  // 502/503/504 vêm de proxy ou gateway à frente da API: ela não respondeu, não falhou por dentro.
+  if (status === undefined || status === 502 || status === 503 || status === 504) return 'network'
   if (status === 400) return 'validation'
   if (status === 401) return 'unauthorized'
   if (status === 403) return 'forbidden'

@@ -1,11 +1,17 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 
+import { authGuard } from './guards'
+
 const APP_NAME = 'TaskHub'
 
 declare module 'vue-router' {
   interface RouteMeta {
     /** Título da aba do navegador e da trilha de navegação. */
     title?: string
+    /** Exige sessão; sem ela, leva ao login. */
+    requiresAuth?: boolean
+    /** Só para quem não está autenticado (login, cadastro); com sessão, leva ao dashboard. */
+    guestOnly?: boolean
   }
 }
 
@@ -62,24 +68,24 @@ const router = createRouter({
     {
       path: '/',
       component: () => import('@/layouts/MainLayout.vue'),
+      meta: { requiresAuth: true },
       children: appRoutes,
     },
     {
       path: '/',
       component: () => import('@/layouts/AuthLayout.vue'),
+      meta: { guestOnly: true },
       children: [
         {
           path: 'login',
           name: 'login',
-          component: PlaceholderView,
-          props: { stage: 2 },
+          component: () => import('@/modules/auth/views/LoginView.vue'),
           meta: { title: 'Entrar' },
         },
         {
           path: 'register',
           name: 'register',
-          component: PlaceholderView,
-          props: { stage: 2 },
+          component: () => import('@/modules/auth/views/RegisterView.vue'),
           meta: { title: 'Criar conta' },
         },
       ],
@@ -93,6 +99,8 @@ const router = createRouter({
   ],
   scrollBehavior: () => ({ top: 0 }),
 })
+
+router.beforeEach(authGuard)
 
 router.afterEach((to) => {
   document.title = to.meta.title ? `${to.meta.title} · ${APP_NAME}` : APP_NAME

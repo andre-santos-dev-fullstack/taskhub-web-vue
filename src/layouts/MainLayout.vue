@@ -4,6 +4,7 @@ import { RouterView, useRoute } from 'vue-router'
 
 import AppSidebar from '@/components/layout/AppSidebar.vue'
 import AppTopbar from '@/components/layout/AppTopbar.vue'
+import AppUserMenu from '@/components/layout/AppUserMenu.vue'
 
 // Estado local: só este layout abre e fecha o menu no mobile.
 const sidebarOpen = ref(false)
@@ -29,7 +30,11 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
     <AppSidebar :open="sidebarOpen" @close="sidebarOpen = false" />
 
     <div class="app-shell__main">
-      <AppTopbar :sidebar-open="sidebarOpen" @toggle-sidebar="sidebarOpen = !sidebarOpen" />
+      <AppTopbar :sidebar-open="sidebarOpen" @toggle-sidebar="sidebarOpen = !sidebarOpen">
+        <template #actions>
+          <AppUserMenu />
+        </template>
+      </AppTopbar>
 
       <main id="main-content" class="app-content" tabindex="-1">
         <RouterView />
