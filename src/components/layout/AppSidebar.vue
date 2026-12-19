@@ -58,15 +58,23 @@ const emit = defineEmits<{ close: [] }>()
   width: $sidebar-width;
   background: $color-surface;
   border-right: $border-width solid $color-border;
+  // Fechada no mobile: além de sair da tela, fica invisível para o Tab e o leitor de tela. A
+  // visibilidade só muda depois do deslize, para a animação de saída aparecer.
+  visibility: hidden;
   transform: translateX(-100%);
-  transition: transform $transition-base;
+  transition:
+    transform $transition-base,
+    visibility 0s linear $duration-base;
 
   &.is-open {
+    visibility: visible;
     transform: none;
     box-shadow: $shadow-lg;
+    transition: transform $transition-base;
   }
 
   @include media-up(lg) {
+    visibility: visible;
     transform: none;
 
     &.is-open {

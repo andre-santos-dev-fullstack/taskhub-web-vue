@@ -1,11 +1,13 @@
 <script setup lang="ts" generic="V extends string">
+import { useId } from 'vue'
+
 import type { SelectOption, Tone } from '@/types/ui'
 
 /**
  * Select compacto em forma de badge, para mudar status ou prioridade direto na linha da tabela.
  * Não altera o valor sozinho: emite `change`, e quem chama aplica depois que a API confirmar.
  */
-defineProps<{
+const props = defineProps<{
   value: V
   options: readonly SelectOption<V>[]
   tone: Tone
@@ -18,30 +20,49 @@ defineProps<{
 
 const emit = defineEmits<{ change: [value: V] }>()
 
+const reasonId = useId()
+
 function onChange(event: Event): void {
   const select = event.target as HTMLSelectElement
   const next = select.value as V
   // Volta ao valor atual até a API confirmar; o pai atualiza a linha com a resposta.
   select.value = select.dataset.current ?? next
-  emit('change', next)
+  if (!props.disabled) emit('change', next)
+}
+
+// Bloqueado com aria-disabled (e não disabled) para continuar focável e o leitor de tela anunciar
+// o motivo; por isso as interações que abririam a lista são barradas aqui.
+function blockWhenDisabled(event: KeyboardEvent | MouseEvent): void {
+  if (!props.disabled) return
+  if (event instanceof KeyboardEvent && (event.key === 'Tab' || event.key === 'Escape')) return
+  event.preventDefault()
 }
 </script>
 
 <template>
-  <select
-    class="inline-select"
-    :class="[`tone-${tone}`, { 'is-busy': busy }]"
-    :value="value"
-    :data-current="value"
-    :aria-label="label"
-    :disabled="disabled || busy"
-    :title="disabled ? disabledReason : undefined"
-    @change="onChange"
-  >
-    <option v-for="option in options" :key="option.value" :value="option.value">
-      {{ option.label }}
-    </option>
-  </select>
+  <span class="inline-select-wrap">
+    <select
+      class="inline-select"
+      :class="[`tone-${tone}`, { 'is-busy': busy, 'is-disabled': disabled }]"
+      :value="value"
+      :data-current="value"
+      :aria-label="label"
+      :aria-disabled="disabled || undefined"
+      :aria-describedby="disabled && disabledReason ? reasonId : undefined"
+      :disabled="busy"
+      :title="disabled ? disabledReason : undefined"
+      @mousedown="blockWhenDisabled"
+      @keydown="blockWhenDisabled"
+      @change="onChange"
+    >
+      <option v-for="option in options" :key="option.value" :value="option.value">
+        {{ option.label }}
+      </option>
+    </select>
+    <span v-if="disabled && disabledReason" :id="reasonId" class="visually-hidden">
+      {{ disabledReason }}
+    </span>
+  </span>
 </template>
 
 <style scoped lang="scss">
@@ -63,7 +84,7 @@ function onChange(event: Event): void {
   border-radius: $radius-pill;
   transition: border-color $transition-fast;
 
-  &:hover:not(:disabled) {
+  &:hover:not(:disabled, .is-disabled) {
     border-color: currentColor;
   }
 
@@ -72,7 +93,7 @@ function onChange(event: Event): void {
     box-shadow: $focus-ring;
   }
 
-  &:disabled {
+  &.is-disabled {
     cursor: not-allowed;
     background-image: none;
     padding-right: 0.625rem;

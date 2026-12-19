@@ -52,7 +52,7 @@ function lockPage(locked: boolean): void {
 
 watch(
   open,
-  async (isOpen) => {
+  async (isOpen, wasOpen) => {
     lockPage(isOpen)
 
     if (isOpen) {
@@ -61,8 +61,15 @@ watch(
       // Foca o primeiro campo, se houver; senão, o próprio diálogo.
       const target = dialog.value?.querySelector<HTMLElement>('input, select, textarea')
       ;(target ?? dialog.value)?.focus()
+    } else if (!wasOpen) {
+      // Montagem com o modal fechado: não há foco a devolver.
+      return
+    } else if (previouslyFocused?.isConnected) {
+      previouslyFocused.focus()
     } else {
-      previouslyFocused?.focus()
+      // O botão que abriu o modal pode ter sumido (ex.: linha excluída); sem isso o foco cairia
+      // no <body> e quem usa teclado perderia a posição.
+      document.getElementById('main-content')?.focus()
     }
   },
   { immediate: true },

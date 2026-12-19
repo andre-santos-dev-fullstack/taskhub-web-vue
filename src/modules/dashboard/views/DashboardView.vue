@@ -49,7 +49,14 @@ onMounted(load)
     <header class="page-header">
       <div>
         <h1 class="mb-1">Olá, {{ firstName }}</h1>
-        <p class="text-body-secondary mb-0">Visão geral dos seus projetos e tarefas.</p>
+        <!-- A API mostra a um Admin os projetos de todos os usuários; os números refletem isso. -->
+        <p class="text-body-secondary mb-0">
+          {{
+            auth.user?.role === 'Admin'
+              ? 'Visão geral dos projetos e tarefas de todos os usuários.'
+              : 'Visão geral dos seus projetos e tarefas.'
+          }}
+        </p>
       </div>
       <AppButton v-if="data" variant="light" :icon="RefreshCw" :loading="loading" @click="load">
         Atualizar

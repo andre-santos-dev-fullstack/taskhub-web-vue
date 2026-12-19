@@ -9,6 +9,7 @@ import AppEmptyState from '@/components/common/AppEmptyState.vue'
 import AppPagination from '@/components/common/AppPagination.vue'
 import AppStatusBadge from '@/components/common/AppStatusBadge.vue'
 import SearchInput from '@/components/forms/SearchInput.vue'
+import { limits } from '@/config/limits'
 import { useToastStore } from '@/stores/toast'
 import { PROJECT_STATUSES, type Project, type ProjectStatus } from '@/types/api'
 import type { TableColumn } from '@/types/ui'
@@ -80,6 +81,7 @@ function onSaved(project: Project): void {
           class="list-filters__search"
           :model-value="filters.search"
           label="Buscar projetos pelo nome"
+          :maxlength="limits.project.nameMax"
           placeholder="Buscar pelo nome"
           @update:model-value="(search) => setFilters({ search })"
         />

@@ -2,6 +2,13 @@ import type { ProjectStatus, TaskPriority, TaskStatus, UserRole } from '@/types/
 
 /** Rótulos em português dos enums da API, usados em badges, selects e filtros. */
 
+/**
+ * Regra de projeto arquivado (Project.EnsureCanReceiveTasks na API), num só lugar: se a regra
+ * mudar, nenhuma tela fica com uma cópia antiga do texto.
+ */
+export const ARCHIVED_PROJECT_RULE =
+  'Projeto arquivado continua consultável, mas não recebe novas tarefas.'
+
 export const userRoleLabels: Record<UserRole, string> = {
   User: 'Usuário',
   Admin: 'Administrador',

@@ -1,3 +1,4 @@
+import { authService } from '@/modules/auth/services/authService'
 import { api } from '@/services/api'
 import type { UpdateProfileRequest, User } from '@/types/api'
 
@@ -6,11 +7,8 @@ import type { UpdateProfileRequest, User } from '@/types/api'
  * porque é a identidade de login.
  */
 export const userService = {
-  /** GET /auth/me — dados atuais, lidos do banco pela API. */
-  async getProfile(): Promise<User> {
-    const { data } = await api.get<User>('/auth/me')
-    return data
-  },
+  /** GET /auth/me — o mesmo endpoint que confirma a sessão; não há outro para o perfil. */
+  getProfile: (): Promise<User> => authService.me(),
 
   /** PUT /auth/me — hoje só o nome. */
   async updateProfile(request: UpdateProfileRequest): Promise<User> {

@@ -172,5 +172,7 @@ $z-sidebar-backdrop: 1035;
 $z-sidebar: 1040;
 $z-toast: 1090;
 
-$transition-fast: 150ms ease;
-$transition-base: 220ms ease;
+$duration-fast: 150ms;
+$duration-base: 220ms;
+$transition-fast: $duration-fast ease;
+$transition-base: $duration-base ease;

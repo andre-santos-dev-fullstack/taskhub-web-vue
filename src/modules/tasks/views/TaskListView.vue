@@ -9,8 +9,8 @@ import {
   SearchX,
   Trash2,
 } from '@lucide/vue'
-import { computed, onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { computed, onMounted, ref, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 
 import AppButton from '@/components/common/AppButton.vue'
 import AppDataTable from '@/components/common/AppDataTable.vue'
@@ -18,6 +18,7 @@ import AppEmptyState from '@/components/common/AppEmptyState.vue'
 import AppLoading from '@/components/common/AppLoading.vue'
 import AppPagination from '@/components/common/AppPagination.vue'
 import SearchInput from '@/components/forms/SearchInput.vue'
+import { limits } from '@/config/limits'
 import { useProjectStore } from '@/modules/projects/stores/projectStore'
 import { isApiError } from '@/services/apiError'
 import { useToastStore } from '@/stores/toast'
@@ -30,7 +31,7 @@ import {
 } from '@/types/api'
 import type { TableColumn } from '@/types/ui'
 import { formatDateTime } from '@/utils/format'
-import { taskPriorityLabels, taskStatusLabels } from '@/utils/labels'
+import { ARCHIVED_PROJECT_RULE, taskPriorityLabels, taskStatusLabels } from '@/utils/labels'
 import { taskPriorityTones, taskStatusTones } from '@/utils/tones'
 
 import TaskDeleteDialog from '../components/TaskDeleteDialog.vue'
@@ -62,6 +63,7 @@ const priorityOptions = TASK_PRIORITIES.map((value) => ({
 // A API só lista tarefas dentro de um projeto, então o filtro de projeto é obrigatório. Sem ele
 // na URL, a tela escolhe o projeto ativo atualizado mais recentemente.
 
+const route = useRoute()
 const projectsError = ref<string | null>(null)
 
 async function loadProjects(): Promise<void> {
@@ -70,16 +72,22 @@ async function loadProjects(): Promise<void> {
     await projectStore.ensureLoaded()
   } catch (err) {
     projectsError.value = isApiError(err) ? err.message : 'Não foi possível carregar os projetos.'
-    return
-  }
-
-  if (!filters.value.project) {
-    const preferred = projectStore.activeProjects[0] ?? projectStore.projects[0]
-    if (preferred) await setFilters({ project: preferred.id })
   }
 }
 
 onMounted(loadProjects)
+
+// Vale também quando a URL perde o projeto com a tela aberta (ex.: clicar "Tarefas" no menu
+// estando aqui). Só na rota de tarefas: ao sair, a URL muda antes de o componente desmontar.
+watch(
+  () => [projectStore.loaded, filters.value.project] as const,
+  ([loaded, project]) => {
+    if (!loaded || project || route.name !== 'tasks') return
+    const preferred = projectStore.activeProjects[0] ?? projectStore.projects[0]
+    if (preferred) void setFilters({ project: preferred.id })
+  },
+  { immediate: true },
+)
 
 const currentProject = computed(() => projectStore.byId(filters.value.project))
 const canCreate = computed(() => projectStore.activeProjects.length > 0)
@@ -95,7 +103,8 @@ function clearFilters(): void {
 
 // ─── Status e prioridade na linha ──────────────────────────────────────────
 
-const busyTaskId = ref<string | null>(null)
+// Um conjunto, e não um id só: alterações em linhas diferentes podem estar em andamento juntas.
+const busyTaskIds = ref(new Set<string>())
 
 function statusOptions(task: Task) {
   return [task.status, ...STATUS_TRANSITIONS[task.status]].map((value) => ({
@@ -120,7 +129,9 @@ function applyUpdate(updated: Task): void {
 }
 
 async function runRowUpdate(task: Task, action: () => Promise<Task>, success: string) {
-  busyTaskId.value = task.id
+  // Uma alteração por linha de cada vez: evita que respostas fora de ordem deixem a linha antiga.
+  if (busyTaskIds.value.has(task.id)) return
+  busyTaskIds.value.add(task.id)
   try {
     applyUpdate(await action())
     toast.success(success)
@@ -129,7 +140,7 @@ async function runRowUpdate(task: Task, action: () => Promise<Task>, success: st
       title: 'Alteração não aplicada',
     })
   } finally {
-    busyTaskId.value = null
+    busyTaskIds.value.delete(task.id)
   }
 }
 
@@ -250,6 +261,7 @@ function onSaved(task: Task): void {
           class="list-filters__search"
           :model-value="filters.search"
           label="Buscar tarefas pelo título"
+          :maxlength="limits.task.titleMax"
           placeholder="Buscar pelo título"
           @update:model-value="(search) => setFilters({ search })"
         />
@@ -301,7 +313,7 @@ function onSaved(task: Task): void {
         class="alert alert-secondary rounded-0 border-start-0 border-end-0 py-2 mb-0"
         role="status"
       >
-        Projeto arquivado: as tarefas continuam consultáveis, mas o projeto não recebe novas.
+        {{ ARCHIVED_PROJECT_RULE }}
       </div>
 
       <div v-if="error && !tasks.length" class="border-top">
@@ -343,7 +355,7 @@ function onSaved(task: Task): void {
               :options="statusOptions(row)"
               :tone="taskStatusTones[row.status]"
               :label="`Status de ${row.title}`"
-              :busy="busyTaskId === row.id"
+              :busy="busyTaskIds.has(row.id)"
               @change="(status) => changeStatus(row, status)"
             />
           </template>
@@ -354,7 +366,7 @@ function onSaved(task: Task): void {
               :options="priorityOptions"
               :tone="taskPriorityTones[row.priority]"
               :label="`Prioridade de ${row.title}`"
-              :busy="busyTaskId === row.id"
+              :busy="busyTaskIds.has(row.id)"
               :disabled="isClosed(row)"
               disabled-reason="Reabra a tarefa para mudar a prioridade."
               @change="(priority) => changePriority(row, priority)"
@@ -412,7 +424,7 @@ function onSaved(task: Task): void {
               title="Nenhuma tarefa neste projeto"
               :description="
                 currentProject?.status === 'Archived'
-                  ? 'Projetos arquivados não recebem novas tarefas.'
+                  ? ARCHIVED_PROJECT_RULE
                   : 'Crie a primeira tarefa deste projeto.'
               "
             >

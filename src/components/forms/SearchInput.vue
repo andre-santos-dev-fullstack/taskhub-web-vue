@@ -10,6 +10,8 @@ const { delay = 350 } = defineProps<{
   label: string
   placeholder?: string
   delay?: number
+  /** Mesmo limite do parâmetro search na API; acima dele, a listagem responderia 400. */
+  maxlength?: number
 }>()
 
 const model = defineModel<string>({ required: true })
@@ -19,6 +21,9 @@ let timer: ReturnType<typeof setTimeout> | undefined
 
 watch(text, (value) => {
   clearTimeout(timer)
+  // Valor igual ao atual (ex.: a URL mudou por fora e o campo só acompanhou) não é nova busca:
+  // reemitir levaria a lista de volta à página 1.
+  if (value.trim() === model.value.trim()) return
   timer = setTimeout(() => (model.value = value), delay)
 })
 
@@ -37,6 +42,7 @@ onBeforeUnmount(() => clearTimeout(timer))
       type="search"
       class="form-control"
       :placeholder="placeholder"
+      :maxlength="maxlength"
       :aria-label="label"
     />
   </div>

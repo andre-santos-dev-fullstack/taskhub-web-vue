@@ -20,6 +20,7 @@ import { isApiError, type ApiError } from '@/services/apiError'
 import { useToastStore } from '@/stores/toast'
 import type { Project } from '@/types/api'
 import { formatDateTime } from '@/utils/format'
+import { ARCHIVED_PROJECT_RULE } from '@/utils/labels'
 
 import ProjectDeleteDialog from '../components/ProjectDeleteDialog.vue'
 import ProjectFormModal from '../components/ProjectFormModal.vue'
@@ -139,7 +140,7 @@ function onDeleted(): void {
       </header>
 
       <div v-if="project.status === 'Archived'" class="alert alert-secondary py-2" role="status">
-        Projeto arquivado: continua consultável, mas não recebe novas tarefas.
+        {{ ARCHIVED_PROJECT_RULE }}
       </div>
 
       <div class="card">

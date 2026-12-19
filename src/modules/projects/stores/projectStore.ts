@@ -25,32 +25,42 @@ export const useProjectStore = defineStore('projects', () => {
     return projects.value.find((project) => project.id === id)
   }
 
+  // Cada invalidação ou reset abre uma nova geração; uma busca iniciada numa geração anterior
+  // (ex.: em voo durante o logout) é descartada ao terminar, em vez de gravar dados velhos.
+  let generation = 0
+
   /** Carrega uma vez e reaproveita; chamadas simultâneas compartilham a mesma requisição. */
   function ensureLoaded(): Promise<void> {
     if (loaded.value) return Promise.resolve()
+    if (pending) return pending
 
-    pending ??= fetchAllPages((page, pageSize) =>
+    const started = generation
+    const request = fetchAllPages((page, pageSize) =>
       projectService.list({ page, pageSize, sortBy: 'UpdatedAt', sortDirection: 'Desc' }),
     )
       .then((items) => {
+        if (started !== generation) return
         projects.value = items
         loaded.value = true
       })
       .finally(() => {
-        pending = null
+        if (pending === request) pending = null
       })
 
-    return pending
+    pending = request
+    return request
   }
 
   function invalidate(): void {
+    generation++
+    pending = null
     loaded.value = false
   }
 
   /** Ao sair da conta, nada do usuário anterior fica em memória. */
   function $reset(): void {
+    invalidate()
     projects.value = []
-    loaded.value = false
   }
 
   return { projects, activeProjects, loaded, byId, ensureLoaded, invalidate, $reset }

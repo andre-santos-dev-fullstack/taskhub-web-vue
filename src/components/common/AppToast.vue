@@ -16,14 +16,16 @@ const icons: Record<ToastVariant, Component> = {
 </script>
 
 <template>
-  <div class="toast-stack">
+  <!-- Região viva fixa: leitores de tela só anunciam conteúdo que entra numa região que já existia.
+       Erros, além disso, usam role="alert" para interromper a leitura. -->
+  <div class="toast-stack" aria-live="polite" aria-relevant="additions">
     <TransitionGroup name="toast">
       <div
         v-for="toast in toastStore.toasts"
         :key="toast.id"
         class="app-toast"
         :class="`app-toast--${toast.variant}`"
-        :role="toast.variant === 'error' ? 'alert' : 'status'"
+        :role="toast.variant === 'error' ? 'alert' : undefined"
       >
         <component
           :is="icons[toast.variant]"

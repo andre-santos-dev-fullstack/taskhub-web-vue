@@ -13,6 +13,7 @@ const router = useRouter()
 
 const open = ref(false)
 const root = useTemplateRef<HTMLElement>('root')
+const trigger = useTemplateRef<HTMLButtonElement>('trigger')
 
 async function logout(): Promise<void> {
   open.value = false
@@ -25,8 +26,11 @@ function onDocumentClick(event: MouseEvent): void {
   if (open.value && !root.value?.contains(event.target as Node)) open.value = false
 }
 
+// Esc fecha e devolve o foco ao botão, para quem navega por teclado não perder a posição.
 function onKeydown(event: KeyboardEvent): void {
-  if (event.key === 'Escape') open.value = false
+  if (event.key !== 'Escape' || !open.value) return
+  open.value = false
+  trigger.value?.focus()
 }
 
 onMounted(() => {
@@ -42,11 +46,15 @@ onBeforeUnmount(() => {
 
 <template>
   <div v-if="auth.user" ref="root" class="user-menu">
+    <!-- Padrão "disclosure" (botão que mostra/oculta um painel com links), e não role="menu":
+         o painel tem cabeçalho e links comuns, navegáveis por Tab. -->
     <button
+      ref="trigger"
       type="button"
       class="user-menu__trigger"
-      aria-haspopup="menu"
+      aria-controls="user-menu-panel"
       :aria-expanded="open"
+      :aria-label="`Conta de ${auth.user.name}`"
       @click="open = !open"
     >
       <AppAvatar :name="auth.user.name" />
@@ -54,21 +62,16 @@ onBeforeUnmount(() => {
       <ChevronDown :size="16" aria-hidden="true" />
     </button>
 
-    <div v-if="open" class="user-menu__dropdown" role="menu">
+    <div v-if="open" id="user-menu-panel" class="user-menu__dropdown">
       <div class="user-menu__header">
         <p class="user-menu__header-name">{{ auth.user.name }}</p>
         <p class="user-menu__header-email">{{ auth.user.email }}</p>
       </div>
 
-      <RouterLink
-        :to="{ name: 'profile' }"
-        class="user-menu__item"
-        role="menuitem"
-        @click="open = false"
-      >
+      <RouterLink :to="{ name: 'profile' }" class="user-menu__item" @click="open = false">
         <UserRound :size="16" aria-hidden="true" /> Meu perfil
       </RouterLink>
-      <button type="button" class="user-menu__item" role="menuitem" @click="logout">
+      <button type="button" class="user-menu__item" @click="logout">
         <LogOut :size="16" aria-hidden="true" /> Sair
       </button>
     </div>

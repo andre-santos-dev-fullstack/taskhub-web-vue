@@ -9,7 +9,7 @@ import FormTextarea from '@/components/forms/FormTextarea.vue'
 import { limits } from '@/config/limits'
 import { isApiError } from '@/services/apiError'
 import { PROJECT_STATUSES, type Project, type ProjectStatus } from '@/types/api'
-import { projectStatusLabels } from '@/utils/labels'
+import { ARCHIVED_PROJECT_RULE, projectStatusLabels } from '@/utils/labels'
 import {
   fieldErrorsFromApi,
   hasErrors,
@@ -124,7 +124,7 @@ async function submit(): Promise<void> {
         label="Status"
         :options="statusOptions"
         :error="errors.status"
-        hint="Projeto arquivado continua consultável, mas não recebe novas tarefas."
+        :hint="ARCHIVED_PROJECT_RULE"
         required
       />
     </form>
