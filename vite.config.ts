@@ -5,9 +5,16 @@ import { defineConfig, loadEnv } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  // Prefixo vazio: lê também variáveis sem VITE_, que ficam só no servidor de desenvolvimento e
+  // Prefixo vazio: lê também variáveis sem VITE_, que ficam só nos servidores locais do Vite e
   // nunca entram no bundle do navegador.
   const env = loadEnv(mode, process.cwd(), '')
+
+  // A API não habilita CORS. Localmente, o Vite repassa /api para ela e o navegador enxerga uma
+  // única origem. Vale para `vite` (dev) e `vite preview` (build de produção servido localmente),
+  // por isso API_PROXY_TARGET fica no .env, carregado em todos os modos.
+  const proxy = env.API_PROXY_TARGET
+    ? { '/api': { target: env.API_PROXY_TARGET, changeOrigin: true } }
+    : undefined
 
   return {
     plugins: [vue()],
@@ -29,11 +36,11 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 5173,
       strictPort: true,
-      // A API não habilita CORS. Em desenvolvimento, o Vite repassa /api para ela e o navegador
-      // enxerga uma única origem.
-      proxy: env.API_PROXY_TARGET
-        ? { '/api': { target: env.API_PROXY_TARGET, changeOrigin: true } }
-        : undefined,
+      proxy,
+    },
+    preview: {
+      port: 4173,
+      proxy,
     },
   }
 })

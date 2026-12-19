@@ -87,13 +87,13 @@ src/
 
 ### Variáveis de ambiente
 
-Ficam em `.env.development` e `.env.production`. Para sobrescrever na sua máquina, crie
-`.env.development.local` (ignorado pelo git). Referência completa em `.env.example`.
+Para sobrescrever na sua máquina, crie `.env.local` (vale para todos os modos e é ignorado pelo
+git). Referência completa em `.env.example`.
 
-| Variável | Uso | Padrão |
-|---|---|---|
-| `VITE_API_BASE_URL` | URL base usada pelo Axios no navegador | `/api/v1` |
-| `API_PROXY_TARGET` | Para onde o servidor de desenvolvimento repassa `/api` (não entra no bundle) | `http://localhost:5201` |
+| Variável | Arquivo | Uso | Padrão |
+|---|---|---|---|
+| `VITE_API_BASE_URL` | `.env.development`, `.env.production` | URL base usada pelo Axios no navegador | `/api/v1` |
+| `API_PROXY_TARGET` | `.env` | Para onde `npm run dev` e `npm run preview` repassam `/api` (não entra no bundle) | `http://localhost:5201` |
 
 ## Como executar
 
@@ -128,7 +128,7 @@ build de produção.
 - **CORS:** a API não habilita CORS. Em desenvolvimento, o Vite faz proxy de `/api` e o navegador
   enxerga uma única origem. Com `dotnet run` (perfil `http`, porta 5201) não é preciso configurar
   nada; com o Docker Compose da API (porta 8080), use
-  `API_PROXY_TARGET=http://localhost:8080` no `.env.development.local`. Em produção, publique
+  `API_PROXY_TARGET=http://localhost:8080` no `.env.local`. Em produção, publique
   frontend e API na mesma origem (proxy reverso repassando `/api`) ou habilite CORS na API.
 - **JWT:** enviado em `Authorization: Bearer {token}`, guardado no `sessionStorage` (riscos e
   motivos em [docs/architecture.md](docs/architecture.md#por-que-sessionstorage-e-quais-são-os-riscos)).
