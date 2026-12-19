@@ -29,11 +29,24 @@ const appRoutes: RouteRecordRaw[] = [
     meta: { title: 'Dashboard' },
   },
   {
+    // Grupo sem componente: a listagem é a filha de caminho vazio, e por isso o item "Projetos"
+    // do menu continua ativo nos detalhes. O título fica só no grupo, para a trilha não repetir.
     path: 'projects',
-    name: 'projects',
-    component: PlaceholderView,
-    props: { stage: 4 },
     meta: { title: 'Projetos' },
+    children: [
+      {
+        path: '',
+        name: 'projects',
+        component: () => import('@/modules/projects/views/ProjectListView.vue'),
+      },
+      {
+        path: ':id',
+        name: 'project-detail',
+        component: () => import('@/modules/projects/views/ProjectDetailView.vue'),
+        props: true,
+        meta: { title: 'Detalhes' },
+      },
+    ],
   },
   {
     path: 'tasks',

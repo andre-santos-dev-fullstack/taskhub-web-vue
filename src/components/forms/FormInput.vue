@@ -1,15 +1,12 @@
 <script setup lang="ts">
 import { Eye, EyeOff } from '@lucide/vue'
-import { computed, ref, useId } from 'vue'
+import { computed, ref } from 'vue'
 
-const {
-  type = 'text',
-  error,
-  hint,
-} = defineProps<{
+import FormField from './FormField.vue'
+
+const { type = 'text' } = defineProps<{
   label: string
-  type?: 'text' | 'email' | 'password'
-  /** Mensagem de erro; quando presente, o campo fica inválido e a mensagem é lida pelo leitor de tela. */
+  type?: 'text' | 'email' | 'password' | 'search' | 'datetime-local'
   error?: string
   hint?: string
   autocomplete?: string
@@ -17,43 +14,33 @@ const {
   required?: boolean
   disabled?: boolean
   placeholder?: string
+  min?: string
 }>()
 
 const model = defineModel<string>({ required: true })
 
-const id = useId()
-const errorId = `${id}-error`
-const hintId = `${id}-hint`
-
 // Senha pode ser revelada para conferência; o padrão continua oculto.
 const revealed = ref(false)
 const inputType = computed(() => (type === 'password' && revealed.value ? 'text' : type))
-
-// O erro substitui a dica na tela, então só um dos dois descreve o campo.
-const describedBy = computed(() => (error ? errorId : hint ? hintId : undefined))
 </script>
 
 <template>
-  <div class="form-input">
-    <label :for="id" class="form-label">
-      {{ label }}
-      <span v-if="required" class="text-danger" aria-hidden="true">*</span>
-    </label>
-
+  <FormField v-slot="field" :label="label" :error="error" :hint="hint" :required="required">
     <div class="form-input__control" :class="{ 'has-toggle': type === 'password' }">
       <input
-        :id="id"
+        :id="field.id"
         v-model="model"
         :type="inputType"
         class="form-control"
-        :class="{ 'is-invalid': error }"
+        :class="{ 'is-invalid': field.invalid }"
         :autocomplete="autocomplete"
         :maxlength="maxlength"
         :required="required"
         :disabled="disabled"
         :placeholder="placeholder"
-        :aria-invalid="error ? true : undefined"
-        :aria-describedby="describedBy"
+        :min="min"
+        :aria-invalid="field.invalid || undefined"
+        :aria-describedby="field.describedBy"
       />
 
       <button
@@ -68,10 +55,7 @@ const describedBy = computed(() => (error ? errorId : hint ? hintId : undefined)
         <Eye v-else :size="18" />
       </button>
     </div>
-
-    <p v-if="error" :id="errorId" class="invalid-feedback d-block mb-0">{{ error }}</p>
-    <p v-else-if="hint" :id="hintId" class="form-text mb-0">{{ hint }}</p>
-  </div>
+  </FormField>
 </template>
 
 <style scoped lang="scss">

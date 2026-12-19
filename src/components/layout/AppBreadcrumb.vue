@@ -14,9 +14,15 @@ const route = useRoute()
 const crumbs = computed<Crumb[]>(() => {
   const titled = route.matched.filter((record) => record.meta.title)
 
+  // Grupos de rotas (como /projects) não têm nome: o link usa o caminho do próprio registro.
   const items: Crumb[] = titled.map((record, index) => ({
     label: record.meta.title ?? '',
-    to: index < titled.length - 1 && record.name ? { name: record.name } : undefined,
+    to:
+      index === titled.length - 1
+        ? undefined
+        : record.name
+          ? { name: record.name, params: route.params }
+          : { path: record.path },
   }))
 
   if (route.name !== 'dashboard') {
